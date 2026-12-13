@@ -5,9 +5,9 @@ import { parse } from 'parse5';
 
 const fail = (status, error) => ({ status, error });
 const redirectCodes = new Set([301, 302, 303, 307, 308]);
-const empty = () => ({ status: 'not-checked', basics: 'not-checked' });
+const empty = () => ({ status: 'not-checked' });
 const sizeLimit = 350_000;
-const previewHosts = new Set(['jdsstudio.ca', 'www.jdsstudio.ca', 'townsy.ca', 'www.townsy.ca']);
+const previewHosts = new Set(['jdsstudio.ca', 'www.jdsstudio.ca', 'townsy.ca', 'www.townsy.ca', 'victorlair.com', 'www.victorlair.com']);
 
 export function websiteOrigin(input) {
   if (typeof input !== 'string' || !input.trim() || input.length > 2048) throw Error('domain');
@@ -80,13 +80,15 @@ function pageSignals(html, robotsHeader = '') {
     .map(node => node.attrs.find(attr => attr.name === 'content')?.value || '');
   const title = nodes.find(node => node.tagName === 'title')?.childNodes.some(node => node.value?.trim());
   const noindex = [...meta('robots'), robotsHeader].some(value => /\b(?:noindex|none)\b/i.test(value));
-  return title && meta('description').some(value => value.trim()) && !noindex ? 'present' : 'review';
+  const mobileViewport = meta('viewport').some(value => /(?:^|,)\s*width\s*=\s*device-width(?:\s*,|\s*$)/i.test(value));
+  const passed = [true, title, meta('description').some(value => value.trim()), mobileViewport, !noindex].filter(Boolean).length;
+  return { passed, total: 5 };
 }
 
 export async function checkHomepage(value, get = fetchHtml, allowed = () => true) {
   let url;
   try { url = websiteOrigin(value); } catch { return fail(400, 'Enter a public website address, like jdsstudio.ca.'); }
-  if (!allowed(url.hostname)) return fail(400, 'This test version checks jdsstudio.ca or townsy.ca.');
+  if (!allowed(url.hostname)) return fail(400, 'This test version checks jdsstudio.ca, townsy.ca or victorlair.com.');
   const signal = AbortSignal.timeout(5500);
   // Race DNS as well, since the resolver API does not accept a signal.
   const deadline = new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(Error('timeout')), { once: true }));
@@ -104,7 +106,7 @@ export async function checkHomepage(value, get = fetchHtml, allowed = () => true
         continue;
       }
       if (page.status >= 200 && page.status < 300) {
-        return { status: 'reached', basics: page.html ? pageSignals(page.html, page.robots || '') : 'not-checked' };
+        return { status: 'reached', score: page.html ? pageSignals(page.html, page.robots || '') : null };
       }
       return empty();
     }

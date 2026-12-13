@@ -45,8 +45,8 @@ export default function SearchVisibility() {
       </div>
       <div className="visibility-check">
         <h3>Free website check</h3>
-        <p id="website-check-help">A quick look at whether your homepage loads securely and includes basic search information. No account or email required.</p>
-        <p className="visibility-scope"><strong>Test version:</strong> Try jdsstudio.ca or townsy.ca.</p>
+        <p id="website-check-help">See how many of five basic homepage checks pass. No account or email required.</p>
+        <p className="visibility-scope"><strong>Test version:</strong> Try jdsstudio.ca, townsy.ca or victorlair.com.</p>
         <form className="visibility-form" onSubmit={runCheck}>
           <label htmlFor="jds-check-input">Your website address</label>
           <div>
@@ -54,12 +54,23 @@ export default function SearchVisibility() {
             <button type="submit" className="button button-primary" disabled={busy}>{busy ? 'Checking…' : 'Check my website'}</button>
           </div>
         </form>
-        <div className="visibility-result" role="status">
-          {result?.error && <p>{result.error}</p>}
-          {result?.status === 'reached' && <p><strong>Homepage reached over HTTPS.</strong> {result.basics === 'present' ? 'Basic search information was found.' : result.basics === 'review' ? 'The homepage’s search information could use a closer look.' : 'Search information could not be checked.'}</p>}
-          {result?.status === 'not-checked' && <p><strong>Couldn’t verify this homepage.</strong> The site may be blocking automated checks. This does not mean your site is down.</p>}
-        </div>
-        <p className="visibility-scope">This preview doesn’t test listings, contact forms or AI answers. Those are part of the paid review.</p>
+        {result && <div className="visibility-result" role="status">
+          {result.error && <p>{result.error}</p>}
+          {result.status === 'reached' && result.score && <div className="visibility-score">
+            <p className="eyebrow">Homepage check</p>
+            <p className="visibility-score-number"><strong>{result.score.passed} / {result.score.total}</strong> checks passed</p>
+            {result.score.passed < result.score.total ? <>
+              <p><strong>Worth a closer look.</strong> One or more homepage basics need attention. Marc can confirm what’s worth fixing first and check whether your listings and AI answers tell the same story.</p>
+              <a className="button button-primary" href="#contact">Ask Marc what to fix first</a>
+            </> : <>
+              <p><strong>The basics look good.</strong> This check can’t tell you whether AI names your business, gets your details right, or sends customers to the right place.</p>
+              <a className="button button-primary" href="#contact">Ask Marc for an AI visibility review</a>
+            </>}
+          </div>}
+          {result.status === 'reached' && !result.score && <p><strong>No score available.</strong> The homepage loaded, but we couldn’t read enough information to score it. <a href="#contact">Ask Marc to review it</a>.</p>}
+          {result.status === 'not-checked' && <p><strong>No score available.</strong> We couldn’t verify this homepage. It may block automated checks, so this doesn’t mean your site is down. <a href="#contact">Ask Marc to review it</a>.</p>}
+        </div>}
+        <p className="visibility-scope">This score covers five homepage basics: HTTPS, title, description, mobile setup and visible indexing instructions. It’s not an AI visibility score and doesn’t show the detailed repair list.</p>
       </div>
       <div className="visibility-tiers">
         {tiers.map((tier, index) => <article key={tier.name}>

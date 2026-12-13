@@ -20,7 +20,10 @@ results and the rate limit, confirm hosting/network behavior, and use the
 official rollback facility if the homepage or existing contact path regresses.
 Do not disable network safeguards to make the preview work.
 
-The draft preview only checks JDS and Townsy, including redirect destinations.
+The draft preview only checks JDS, Townsy and the owner-supplied Victor Lair example, including redirect destinations.
 It is not the launch version. Keep this PR unmerged. General public input
 requires a separate rollout decision and validation of resource and abuse
-limits beyond the two-domain preview.
+limits beyond the restricted preview.
+
+The preview reports only the count of five passed homepage checks and never
+assigns a score to an unverifiable homepage. It is not an AI visibility test.

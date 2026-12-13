@@ -1049,3 +1049,10 @@ section,article[id] {
   .visibility-section, .visibility-tiers { grid-template-columns: minmax(0, 1fr); }
   .visibility-form .button { width: 100%; }
 }
+
+.visibility-score { padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.visibility-score .eyebrow { margin-bottom: 5px; }
+.visibility-score-number { color: var(--ink); margin-bottom: 10px; }
+.visibility-score-number strong { font-size: clamp(27px, 4vw, 38px); line-height: 1.1; margin-right: 4px; }
+.visibility-score .button { display: inline-flex; white-space: normal; text-align: center; justify-content: center; }
+.visibility-score p:last-of-type { margin-bottom: 14px; }
