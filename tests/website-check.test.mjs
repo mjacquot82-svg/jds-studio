@@ -53,7 +53,7 @@ test('preview only permits selected examples, including on redirects', async () 
     body: JSON.stringify({ website: 'example.com' }),
   }));
   assert.equal(response.status, 400);
-  assert.match((await response.json()).error, /test version/);
+  assert.match((await response.json()).error, /pilot/);
 });
 
 test('missing basics lower the score without sending source details or a checklist', async () => {

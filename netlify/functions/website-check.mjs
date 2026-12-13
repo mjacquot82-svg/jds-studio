@@ -88,7 +88,7 @@ function pageSignals(html, robotsHeader = '') {
 export async function checkHomepage(value, get = fetchHtml, allowed = () => true) {
   let url;
   try { url = websiteOrigin(value); } catch { return fail(400, 'Enter a public website address, like jdsstudio.ca.'); }
-  if (!allowed(url.hostname)) return fail(400, 'This test version checks jdsstudio.ca, townsy.ca or victorlair.com.');
+  if (!allowed(url.hostname)) return fail(400, 'This pilot checks jdsstudio.ca, townsy.ca or victorlair.com.');
   const signal = AbortSignal.timeout(5500);
   // Race DNS as well, since the resolver API does not accept a signal.
   const deadline = new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(Error('timeout')), { once: true }));

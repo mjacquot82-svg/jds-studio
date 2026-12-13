@@ -7,15 +7,55 @@ const tiers = [
   { name: 'Audit, Fix & Recheck', copy: 'I do the audit, make the changes we agree on and repeat the checks so you can see what changed. You keep control of your accounts.' },
 ];
 
+const aiDomains = new Set(['jdsstudio.ca', 'townsy.ca', 'victorlair.com']);
+function domainForAi(input) {
+  try {
+    const raw = input.trim();
+    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw);
+    const host = url.hostname.replace(/^www\./,'');
+    return url.protocol === 'https:' && !url.port && !url.username && !url.password && aiDomains.has(host) ? host : null;
+  } catch {
+    return null;
+  }
+}
+
+async function requestLiveSpotCheck(domain) {
+  try {
+    const response = await fetch('https://aeo-engine.canner.app/api/jds-ai-spot-check', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({domain}),
+      credentials:'omit',
+      signal:AbortSignal.timeout(21000),
+    });
+    if (!response.ok) return null;
+    const answer = await response.json();
+    return answer?.status === 'checked' && ['fresh','cached'].includes(answer.mode) &&
+      typeof answer.mentioned === 'boolean' && typeof answer.cited === 'boolean' &&
+      typeof answer.prompt === 'string' && Number.isFinite(Date.parse(answer.checkedAt)) ? answer : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function SearchVisibility() {
   const [website, setWebsite] = useState('');
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [liveResult, setLiveResult] = useState(null);
   async function runCheck(event) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
     setResult(null);
+    setLiveResult(null);
+    const domain = domainForAi(website);
+    setAiBusy(Boolean(domain));
+    const aiRequest = domain ? requestLiveSpotCheck(domain).then(answer => {
+      setLiveResult(answer);
+      setAiBusy(false);
+    }) : Promise.resolve();
     try {
       const response = await fetch('/api/website-check', {
         method: 'POST',
@@ -34,6 +74,7 @@ export default function SearchVisibility() {
     } catch {
       setResult({ error: 'The checker isn’t available right now. Try again in a moment.' });
     } finally {
+      await aiRequest;
       setBusy(false);
     }
   }
@@ -47,8 +88,8 @@ export default function SearchVisibility() {
       </div>
       <div className="visibility-check">
         <h3>Free website check</h3>
-        <p id="website-check-help">See your homepage score and an AI search spot-check when a verified example is available. No account or email required.</p>
-        <p className="visibility-scope"><strong>Test version:</strong> Try jdsstudio.ca, townsy.ca or victorlair.com.</p>
+        <p id="website-check-help">See your homepage score and a separate AI search spot-check for supported sites. No account or email required.</p>
+        <p className="visibility-scope"><strong>Available during this pilot:</strong> jdsstudio.ca, townsy.ca or victorlair.com.</p>
         <form className="visibility-form" onSubmit={runCheck}>
           <label htmlFor="jds-check-input">Your website address</label>
           <div>
@@ -71,11 +112,15 @@ export default function SearchVisibility() {
           </div>}
           {result.status === 'reached' && <div className="visibility-ai">
             <p className="eyebrow">AI visibility spot-check</p>
-            {result.aiExample ? <>
+             {aiBusy ? <p>Checking one customer-style question in AI search…</p> : liveResult ? <>
+              <p><strong>{liveResult.mentioned ? 'Business mentioned in this AI answer.' : 'Business not named in this AI answer.'}</strong> {liveResult.cited ? 'The answer cited the business’s own website.' : 'No citation to the business’s own website was found in this answer.'}</p>
+              <p><strong>Question tested:</strong> {liveResult.prompt}</p>
+              <p>{liveResult.mode === 'fresh' ? 'Fresh result' : 'Saved result'} from {new Intl.DateTimeFormat('en-CA',{dateStyle:'medium',timeZone:'America/Toronto'}).format(new Date(liveResult.checkedAt))}. One OpenAI web-search answer, not an overall ranking.</p>
+            </> : result.aiExample ? <>
               <p><strong>{result.aiExample.title}.</strong> {result.aiExample.summary}</p>
               <p><strong>Question tested:</strong> {result.aiExample.prompt}</p>
-              <p>Saved result from {result.aiExample.date}. One question, one AI platform. A new AI search isn’t run on refresh. <a href={result.aiExample.source}>Official business details</a>.</p>
-            </> : <p><strong>Not run in this preview.</strong> A homepage score doesn’t say whether AI recommends this business.</p>}
+              <p>Live AI check unavailable. Showing the saved ChatGPT Search result from {result.aiExample.date}. <a href={result.aiExample.source}>Official business details</a>.</p>
+            </> : <p><strong>No AI result available right now.</strong> A homepage score doesn’t say whether AI recommends this business.</p>}
           </div>}
           {result.status === 'reached' && !result.score && <p><strong>No score available.</strong> The homepage loaded, but we couldn’t read enough information to score it. <a href="#contact">Ask Marc to review it</a>.</p>}
           {result.status === 'not-checked' && <p><strong>No score available.</strong> We couldn’t verify this homepage. It may block automated checks, so this doesn’t mean your site is down. <a href="#contact">Ask Marc to review it</a>.</p>}

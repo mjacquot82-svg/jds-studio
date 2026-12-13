@@ -34,3 +34,16 @@ linked the official site and used the address and phone confirmed on its
 contact page. The test result is saved and dated for that exact example.
 It is not rerun on page visits, is not a rank or wider visibility claim,
 and is never copied to other domains. No provider key or spend was added.
+
+## Public pilot
+The homepage and AI checks are separate. The first public pilot supports three
+fixed domains. The public Canner route accepts one fixed buyer question per
+supported domain, not visitor-provided prompt text. It returns a fresh or
+explicitly cached result, or the older labelled example where available.
+Canner is the only holder of the OpenAI key. No AI hit is a ranking or a score.
+
+Release order: verify the Canner SQL guard and fresh/cached behavior first,
+then verify the real Netlify deploy preview and publish the JDS commit.
+For immediate rollback, restore the previous Netlify deployment. Independently,
+the Canner endpoint can be disabled with JDS_VISIBILITY_DISABLED=1 and a
+redeploy or by restoring the predecessor release. Keep saved data intact.
