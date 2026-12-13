@@ -2,6 +2,7 @@ import React from 'react';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Services from './components/Services.jsx';
+import SearchVisibility from './components/SearchVisibility.jsx';
 import FeaturedProject from './components/FeaturedProject.jsx';
 import About from './components/About.jsx';
 import Contact from './components/Contact.jsx';
@@ -21,6 +22,7 @@ function App() {
       <main id="main-content" tabIndex="-1">
         <Hero />
         <Services />
+        <SearchVisibility />
         <FeaturedProject />
         <About />
         <Contact />

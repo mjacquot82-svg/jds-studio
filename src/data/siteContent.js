@@ -5,6 +5,9 @@ export const navItems = [{
   label: 'What I Do',
   href: '#services'
 }, {
+  label: 'Website Check',
+  href: '#website-check'
+}, {
   label: 'My Work',
   href: '#work'
 }, {

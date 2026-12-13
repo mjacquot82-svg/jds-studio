@@ -1,0 +1,26 @@
+# JDS Website & AI Search: preview and release checks
+
+This candidate adds the website checker and three packages to the existing
+JDS homepage. It does not change the contact form, the Dec. 10 AEO engine,
+email settings, or production.
+
+The free preview checks the HTTPS homepage and reports broad signals only.
+It uses no AI API, no lead capture, and no mail. AI-answer checks are performed
+as part of the paid audit, separately from the automated website preview.
+Prices are not published until scope and price are agreed.
+
+Verified locally: production build, lint, all ten Node tests, and browser UI
+with representative simulated responses at 390px and 1360px. This environment
+could open the public JDS site through normal web access, but the checker's
+direct DNS resolution for the live domain could not complete here.
+
+Before publishing, test the exact code on the hosting platform in a non-live
+deploy: try JDS and a second authorized public domain, verify real HTTP
+results and the rate limit, confirm hosting/network behavior, and use the
+official rollback facility if the homepage or existing contact path regresses.
+Do not disable network safeguards to make the preview work.
+
+The draft preview only checks JDS and Townsy, including redirect destinations.
+It is not the launch version. Keep this PR unmerged. General public input
+requires a separate rollout decision and validation of resource and abuse
+limits beyond the two-domain preview.

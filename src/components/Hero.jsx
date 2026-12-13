@@ -9,6 +9,7 @@ export default function Hero() {
       <div className="hero-actions">
         <a className="button button-primary" href="#contact">Start a Conversation <span aria-hidden="true">↗</span></a>
         <a className="text-link" href="#work">See What I’ve Built <span aria-hidden="true">↓</span></a>
+        <a className="text-link" href="#website-check">Free Website Check <span aria-hidden="true">↓</span></a>
       </div>
     </div>
     <aside className="personal-card" aria-label="Meet Marc Jacquot">
