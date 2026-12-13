@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { aiVisibilityExample } from '../data/aiVisibilityExamples.js';
 
 const tiers = [
   { name: 'Business Info Cleanup', copy: 'Get your contact details, hours and key public listings straight. I confirm what’s correct with you, make the agreed updates and check what’s live.' },
@@ -27,7 +28,8 @@ export default function SearchVisibility() {
       } else if (!response.ok && response.status !== 400) {
         throw Error('unavailable');
       } else {
-        setResult(await response.json());
+        const check = await response.json();
+        setResult({ ...check, aiExample: check.status === 'reached' ? aiVisibilityExample(website) : null });
       }
     } catch {
       setResult({ error: 'The checker isn’t available right now. Try again in a moment.' });
@@ -45,7 +47,7 @@ export default function SearchVisibility() {
       </div>
       <div className="visibility-check">
         <h3>Free website check</h3>
-        <p id="website-check-help">See how many of five basic homepage checks pass. No account or email required.</p>
+        <p id="website-check-help">See your homepage score and an AI search spot-check when a verified example is available. No account or email required.</p>
         <p className="visibility-scope"><strong>Test version:</strong> Try jdsstudio.ca, townsy.ca or victorlair.com.</p>
         <form className="visibility-form" onSubmit={runCheck}>
           <label htmlFor="jds-check-input">Your website address</label>
@@ -67,10 +69,18 @@ export default function SearchVisibility() {
               <a className="button button-primary" href="#contact">Ask Marc for an AI visibility review</a>
             </>}
           </div>}
+          {result.status === 'reached' && <div className="visibility-ai">
+            <p className="eyebrow">AI visibility spot-check</p>
+            {result.aiExample ? <>
+              <p><strong>{result.aiExample.title}.</strong> {result.aiExample.summary}</p>
+              <p><strong>Question tested:</strong> {result.aiExample.prompt}</p>
+              <p>Saved result from {result.aiExample.date}. One question, one AI platform. A new AI search isn’t run on refresh. <a href={result.aiExample.source}>Official business details</a>.</p>
+            </> : <p><strong>Not run in this preview.</strong> A homepage score doesn’t say whether AI recommends this business.</p>}
+          </div>}
           {result.status === 'reached' && !result.score && <p><strong>No score available.</strong> The homepage loaded, but we couldn’t read enough information to score it. <a href="#contact">Ask Marc to review it</a>.</p>}
           {result.status === 'not-checked' && <p><strong>No score available.</strong> We couldn’t verify this homepage. It may block automated checks, so this doesn’t mean your site is down. <a href="#contact">Ask Marc to review it</a>.</p>}
         </div>}
-        <p className="visibility-scope">This score covers five homepage basics: HTTPS, title, description, mobile setup and visible indexing instructions. It’s not an AI visibility score and doesn’t show the detailed repair list.</p>
+        <p className="visibility-scope">This score covers five homepage basics: HTTPS, title, description, mobile setup and visible indexing instructions. The AI result is separate. The preview doesn’t show the detailed repair list.</p>
       </div>
       <div className="visibility-tiers">
         {tiers.map((tier, index) => <article key={tier.name}>

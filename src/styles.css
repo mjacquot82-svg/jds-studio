@@ -1056,3 +1056,7 @@ section,article[id] {
 .visibility-score-number strong { font-size: clamp(27px, 4vw, 38px); line-height: 1.1; margin-right: 4px; }
 .visibility-score .button { display: inline-flex; white-space: normal; text-align: center; justify-content: center; }
 .visibility-score p:last-of-type { margin-bottom: 14px; }
+
+.visibility-ai { margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.visibility-ai .eyebrow { margin-bottom: 5px; }
+.visibility-ai p:last-child { margin-bottom: 0; }

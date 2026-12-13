@@ -27,3 +27,10 @@ limits beyond the restricted preview.
 
 The preview reports only the count of five passed homepage checks and never
 assigns a score to an unverifiable homepage. It is not an AI visibility test.
+
+On Dec. 12, 2026 (Toronto), a fresh signed-out ChatGPT Search had a real,
+unbranded engagement-ring question. The answer named Victor Lair Jewellers,
+linked the official site and used the address and phone confirmed on its
+contact page. The test result is saved and dated for that exact example.
+It is not rerun on page visits, is not a rank or wider visibility claim,
+and is never copied to other domains. No provider key or spend was added.
