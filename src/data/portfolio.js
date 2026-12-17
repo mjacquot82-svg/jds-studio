@@ -63,14 +63,32 @@ export const projects = [
     imageCaption: 'Actual site capture · live listings',
     mediaNote: 'This capture of the public Townsy home page shows real community listings as they appeared at the time. No organizer or admin screens are shown.',
   },
-];
-
-// Deliberately limited to public summaries: no images, URLs or case-study content.
-export const developmentProjects = [
   {
     id: 'freezer-fitness',
     title: 'Freezer Fitness',
+    liveUrl: 'https://book.freezerfitness.ca/classes',
+    liveLabel: 'View Class Booking',
     category: 'Fitness & wellness software',
-    description: 'A fitness and wellness project being developed to bring service booking, customer packages and appointment management together.',
+    status: 'Live',
+    statusType: 'live',
+    statusDescription: 'Freezer Fitness uses the app for class bookings and gym memberships in Walkerton, Ontario.',
+    description: 'Online class booking and gym memberships for a local fitness studio.',
+    situation: 'Members need a clear way to find classes and sign up. The studio needs to track enrolment, waivers and membership payments in one place.',
+    built: 'A booking app for members and an owner dashboard for managing classes, rosters and memberships.',
+    capabilities: ['Online class registration', 'Class rosters and waiver settings', 'Gym membership sign-up', 'Owner payment confirmation and membership activation'],
+    enables: 'Members can sign up online. The studio decides which forms each class needs and activates gym memberships after confirming payment.',
+  },
+  {
+    id: 'snowline',
+    title: 'Snowline',
+    category: 'Snow removal · Field operations',
+    status: 'Live client pilot',
+    statusType: 'live',
+    statusDescription: 'Snowline is in use with a local snow removal operator.',
+    description: 'A field app that helps snow removal crews plan their stops and document completed work.',
+    situation: 'Snow crews need to know where to go, which properties to service and what was completed.',
+    built: 'A mobile-friendly app that brings customer service addresses, route stops and job records together.',
+    capabilities: ['Customer and service address management', 'Route stops and directions', 'Job photos', 'Service and billing records'],
+    enables: 'Crews can check the next stop and add job photos from the field, while the operator keeps customer and service records in one place.',
   },
 ];

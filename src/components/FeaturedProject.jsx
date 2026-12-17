@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import Solutions from './Solutions.jsx';
 import ProjectCard from './ProjectCard.jsx';
-import { projects, developmentProjects } from '../data/portfolio.js';
+import { projects } from '../data/portfolio.js';
 
 export default function FeaturedProject() {
   useEffect(() => {
@@ -29,20 +29,6 @@ export default function FeaturedProject() {
     <div className="project-grid primary-project-grid">
       {projects.map((project, index) => <ProjectCard key={project.id} project={project} anchor={index === 0} />)}
     </div>
-    <section className="development-work" aria-labelledby="development-heading">
-      <p className="eyebrow">Work in progress</p>
-      <h3 id="development-heading">In Development</h3>
-      <div className="project-grid development-grid">
-        {developmentProjects.map(project => <article className="project-card development-card" key={project.id}>
-          <div className="project-body">
-            <p className="eyebrow">{project.category}</p>
-            <span className="project-status project-status--development">In Development</span>
-            <h4>{project.title}</h4>
-            <p>{project.description}</p>
-          </div>
-        </article>)}
-      </div>
-    </section>
     <details id="solutions" className="additional-work">
       <summary><span>More work <span className="more-work-name">/ Completed work · Walkerton Homecoming</span></span><span aria-hidden="true">+</span></summary>
       <Solutions />

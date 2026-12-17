@@ -8,7 +8,7 @@ const { chromium } = require(process.argv[2] || 'playwright');
 const base = process.argv[3] || 'http://127.0.0.1:5173';
 assert.match(base, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/);
 mkdirSync('artifacts/redesign', { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'msedge' }) });
 const results = [];
 try {
   const context = await browser.newContext();
@@ -41,11 +41,15 @@ try {
     for (const img of await page.locator('img:visible').all()) await img.evaluate(el => el.decode());
     assert.equal(await page.locator('img:visible').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0)), true);
     assert.equal(await page.locator('a[href^="#"]').evaluateAll(links => links.every(a => document.getElementById(a.hash.slice(1)))), true);
-    assert.deepEqual(await page.locator('.portfolio-project h3').allTextContents(), ['IPM 2026 Event App', 'Tee & Co']);
-    assert.deepEqual(await page.locator('.project-status').allTextContents(), ['Live now', 'Live', 'In Development', 'In Development', 'Completed event']);
+    assert.deepEqual(await page.locator('.portfolio-project h3').allTextContents(), ['IPM 2026 Event App', 'Tee & Co', 'Townsy', 'Freezer Fitness', 'Snowline']);
+    assert.deepEqual(await page.locator('.project-status').allTextContents(), ['Live now', 'Live', 'Live', 'Live', 'Live client pilot', 'Completed event']);
     assert.deepEqual(await page.locator('.additional-project h3').allTextContents(), ['Walkerton Homecoming']);
-    assert.deepEqual(await page.locator('.development-card h4').allTextContents(), ['Wellington Apparel Co.', 'Freezer Fitness']);
-    assert.equal(await page.locator('.development-card img, .development-card a, .development-card details, .development-card button').count(), 0);
+    assert.equal(await page.locator('.development-work').count(), 0);
+    const freezer = page.locator('.portfolio-project').filter({ has: page.getByRole('heading', { name: 'Freezer Fitness', exact: true }) });
+    const snowline = page.locator('.portfolio-project').filter({ has: page.getByRole('heading', { name: 'Snowline', exact: true }) });
+    assert.equal(await freezer.getByRole('link', { name: /View Class Booking/ }).getAttribute('href'), 'https://book.freezerfitness.ca/classes');
+    assert.equal(await snowline.locator('a[href^="http"], img').count(), 0, 'No private Snowline link or screenshots');
+    assert.equal(await freezer.locator('img').count(), 0, 'No private Freezer Fitness screenshots');
     const cards = await page.locator('.primary-project-grid > article').evaluateAll(items => items.map(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
     assert.ok(Math.abs(cards[0].width - cards[1].width) < 1);
     if (width > 760) { assert.equal(cards[0].y, cards[1].y); assert.equal(cards[0].height, cards[1].height); }
@@ -71,12 +75,12 @@ try {
     await page.locator('#contact').screenshot({ path: `artifacts/redesign/contact-${width}.png` });
     results.push(`${width}px: no overflow, valid anchors, loaded images, keyboard case studies, no iframes`);
   }
-  for (const id of ['ipm-2026', 'tee-co', 'walkerton-homecoming']) {
+  for (const id of ['ipm-2026', 'tee-co', 'townsy', 'freezer-fitness', 'snowline', 'walkerton-homecoming']) {
     await page.goto(`${base}/#project-${id}`);
     await page.reload();
     await page.locator(`#project-${id}[open]`).waitFor();
     assert.equal(await page.locator(`#project-${id} .case-study`).isVisible(), true);
-    const expectedStatus = { 'ipm-2026': 'Live now', 'tee-co': 'Live', 'freezer-fitness': 'In development', 'wellington-apparel': 'In development', 'walkerton-homecoming': 'Completed event' }[id];
+    const expectedStatus = { 'ipm-2026': 'Live now', 'tee-co': 'Live', 'townsy': 'Live', 'freezer-fitness': 'Live', 'snowline': 'Live client pilot', 'walkerton-homecoming': 'Completed event' }[id];
     assert.equal(await page.locator(`#project-${id} h4`).first().textContent(), `Project status — ${expectedStatus}`);
     for (const imageLink of await page.locator(`#project-${id} a[href^="/assets/"]`).all()) {
       const href = await imageLink.getAttribute('href');
@@ -86,7 +90,7 @@ try {
     }
     results.push(`/#project-${id}: direct link opens local case study; asset links load`);
   }
-  for (const id of ['wellington-apparel', 'freezer-fitness']) {
+  for (const id of ['wellington-apparel']) {
     await page.goto(base + '/#project-' + id);
     await page.locator('h1').waitFor();
     assert.equal(await page.locator('#project-' + id).count(), 0);
@@ -113,27 +117,27 @@ try {
   await popup.waitForLoadState();
   assert.equal(liveDestination, 'https://theipm.ca/');
   await popup.close();
-  results.push('Development cards: text only, no links or case-study targets; old Wellington screenshot not served as an image');
+  results.push('Freezer Fitness links to public booking; Snowline has no private client link; old Wellington screenshot is not served as an image');
   results.push('IPM live link opens https://theipm.ca/ in a new tab (destination intercepted; no external network call)');
   await page.goto(base);
   await page.keyboard.press('Tab');
   assert.equal(await page.locator('.skip-link').evaluate(el => el === document.activeElement), true);
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('main').evaluate(el => el === document.activeElement), true);
-  await page.locator('button[type="submit"]').click();
+  await page.locator('#contact button[type="submit"]').click();
   assert.equal(submissions.length, 0, 'native validation blocks empty submissions');
   const fill = async () => {
     await page.locator('#name').fill('Local Test');
     await page.locator('#email').fill('test@example.invalid');
     await page.locator('#project').fill('A local mocked message.');
   };
-  await fill(); await page.locator('button[type="submit"]').click();
-  await page.getByRole('status').waitFor();
+  await fill(); await page.locator('#contact button[type="submit"]').click();
+  await page.locator('#contact').getByRole('status').waitFor();
   assert.deepEqual(submissions[0], { 'form-name': 'consultation', 'bot-field': '', name: 'Local Test', email: 'test@example.invalid', business: '', project: 'A local mocked message.' });
   assert.equal(await page.locator('#name').inputValue(), '');
   failContact = true;
-  await fill(); await page.locator('button[type="submit"]').click();
-  await page.getByRole('alert').waitFor();
+  await fill(); await page.locator('#contact button[type="submit"]').click();
+  await page.locator('#contact').getByRole('alert').waitFor();
   assert.equal(await page.locator('#project').inputValue(), 'A local mocked message.');
   failContact = false;
   results.push('Contact: required validation, exact JSON contract, success reset, failure preserves message; all requests intercepted');
