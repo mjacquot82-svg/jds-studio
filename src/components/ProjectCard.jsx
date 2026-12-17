@@ -14,7 +14,7 @@ export default function ProjectCard({ project, anchor = false }) {
       <span className={`project-status project-status--${project.statusType}`}>{project.status}</span>
       <h3>{project.title}</h3>
       <p>{project.description}</p>
-      <details id={`project-${project.id}`}>
+      {project.showCaseStudy !== false && <details id={`project-${project.id}`}>
         <summary>See the Project <span className="sr-only">: {project.title}</span><span aria-hidden="true">↗</span></summary>
         <div className="case-study">
           <h4>Project status — {project.status}</h4><p>{project.statusDescription}</p>
@@ -26,7 +26,7 @@ export default function ProjectCard({ project, anchor = false }) {
           {project.image && <a className="text-link" href={project.image} target="_blank" rel="noreferrer">{project.id === 'ipm-2026' ? 'View the original hero background' : 'View the full screenshot'}<span className="sr-only"> (opens in a new tab)</span><span aria-hidden="true">↗</span></a>}
           <a className="case-permalink" href={`#project-${project.id}`}>Link to this project</a>
         </div>
-      </details>
+      </details>}
       {project.id === 'ipm-2026' && <p>On your phone, go to <strong>theipm.ca</strong> to view the app.</p>}
       {project.liveUrl && <a className="text-link project-live-link" href={project.liveUrl} target="_blank" rel="noopener noreferrer">{project.liveLabel || 'Visit Live App'} <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>}
     </div>

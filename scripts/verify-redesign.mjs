@@ -48,7 +48,7 @@ try {
     const freezer = page.locator('.portfolio-project').filter({ has: page.getByRole('heading', { name: 'Freezer Fitness', exact: true }) });
     const snowline = page.locator('.portfolio-project').filter({ has: page.getByRole('heading', { name: 'Snowline', exact: true }) });
     assert.equal(await freezer.getByRole('link', { name: /View Class Booking/ }).getAttribute('href'), 'https://book.freezerfitness.ca/classes');
-    assert.equal(await snowline.locator('a[href^="http"], img').count(), 0, 'No private Snowline link or screenshots');
+    assert.equal(await snowline.locator('a, button, details, img').count(), 0, 'Snowline is an informational card, with no buttons, links or screenshots');
     assert.equal(await freezer.locator('img').count(), 0, 'No private Freezer Fitness screenshots');
     const cards = await page.locator('.primary-project-grid > article').evaluateAll(items => items.map(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
     assert.ok(Math.abs(cards[0].width - cards[1].width) < 1);
@@ -75,12 +75,12 @@ try {
     await page.locator('#contact').screenshot({ path: `artifacts/redesign/contact-${width}.png` });
     results.push(`${width}px: no overflow, valid anchors, loaded images, keyboard case studies, no iframes`);
   }
-  for (const id of ['ipm-2026', 'tee-co', 'townsy', 'freezer-fitness', 'snowline', 'walkerton-homecoming']) {
+  for (const id of ['ipm-2026', 'tee-co', 'townsy', 'freezer-fitness', 'walkerton-homecoming']) {
     await page.goto(`${base}/#project-${id}`);
     await page.reload();
     await page.locator(`#project-${id}[open]`).waitFor();
     assert.equal(await page.locator(`#project-${id} .case-study`).isVisible(), true);
-    const expectedStatus = { 'ipm-2026': 'Live now', 'tee-co': 'Live', 'townsy': 'Live', 'freezer-fitness': 'Live', 'snowline': 'Live client pilot', 'walkerton-homecoming': 'Completed event' }[id];
+    const expectedStatus = { 'ipm-2026': 'Live now', 'tee-co': 'Live', 'townsy': 'Live', 'freezer-fitness': 'Live', 'walkerton-homecoming': 'Completed event' }[id];
     assert.equal(await page.locator(`#project-${id} h4`).first().textContent(), `Project status — ${expectedStatus}`);
     for (const imageLink of await page.locator(`#project-${id} a[href^="/assets/"]`).all()) {
       const href = await imageLink.getAttribute('href');
@@ -90,7 +90,7 @@ try {
     }
     results.push(`/#project-${id}: direct link opens local case study; asset links load`);
   }
-  for (const id of ['wellington-apparel']) {
+  for (const id of ['wellington-apparel', 'snowline']) {
     await page.goto(base + '/#project-' + id);
     await page.locator('h1').waitFor();
     assert.equal(await page.locator('#project-' + id).count(), 0);
@@ -117,7 +117,7 @@ try {
   await popup.waitForLoadState();
   assert.equal(liveDestination, 'https://theipm.ca/');
   await popup.close();
-  results.push('Freezer Fitness links to public booking; Snowline has no private client link; old Wellington screenshot is not served as an image');
+  results.push('Freezer Fitness links to public booking; Snowline has no project button or links; old Wellington screenshot is not served as an image');
   results.push('IPM live link opens https://theipm.ca/ in a new tab (destination intercepted; no external network call)');
   await page.goto(base);
   await page.keyboard.press('Tab');

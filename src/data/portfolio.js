@@ -84,11 +84,7 @@ export const projects = [
     category: 'Snow removal · Field operations',
     status: 'Live client pilot',
     statusType: 'live',
-    statusDescription: 'Snowline is in use with a local snow removal operator.',
+    showCaseStudy: false,
     description: 'A field app that helps snow removal crews plan their stops and document completed work.',
-    situation: 'Snow crews need to know where to go, which properties to service and what was completed.',
-    built: 'A mobile-friendly app that brings customer service addresses, route stops and job records together.',
-    capabilities: ['Customer and service address management', 'Route stops and directions', 'Job photos', 'Service and billing records'],
-    enables: 'Crews can check the next stop and add job photos from the field, while the operator keeps customer and service records in one place.',
   },
 ];

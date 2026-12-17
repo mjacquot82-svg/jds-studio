@@ -42,7 +42,7 @@ It checks four viewport widths, keyboard access, images, local anchors, legal pa
 - Homepage sections and copy: `src/components/`, `src/data/siteContent.js`.
 - Design system: `src/styles.css`; working lettermark: `Brand` in `Header.jsx`.
 - Public case studies: IPM 2026 (Live now), Tee & Co (Live), and Walkerton Homecoming (Completed event). IPM and Tee & Co use equal-width vertical cards; Homecoming remains under completed work.
-- Case-study links: `/#project-ipm-2026`, `/#project-tee-co`, `/#project-townsy`, `/#project-freezer-fitness`, `/#project-snowline`, and `/#project-walkerton-homecoming`. Freezer Fitness links to public class booking. Snowline is a live client pilot; its private app is not linked. Neither new card uses client screenshots.
+- Case-study links: `/#project-ipm-2026`, `/#project-tee-co`, `/#project-townsy`, `/#project-freezer-fitness`, and `/#project-walkerton-homecoming`. Freezer Fitness links to public class booking. Snowline is listed as a live client pilot with no public project button or app link. Neither new card uses client screenshots.
 - Real public portfolio assets: the IPM event banner and Tee & Co storefront capture. Homecoming retains a labelled illustration.
 - Wellington development imagery has been moved out of `public/` to local review artifacts and is absent from the production build.
 - IPM’s optional external link is `https://theipm.ca`. Tee & Co’s `liveUrl` remains `null` in `src/data/portfolio.js` pending Marc’s exact public URL; no placeholder link is rendered.
